@@ -15,6 +15,12 @@ type ConfigInterface interface {
 func DepositSchedule(cfg ConfigInterface, initialAmount, annualRatePercent float64, months int,
 	monthlyContribution float64, contributionAtBeginning bool) (*CalculationResult, error) {
 
+	if cfg == nil || months < 1 || !utils.IsFinite(initialAmount) || initialAmount < 0 ||
+		!utils.IsFinite(annualRatePercent) || annualRatePercent < 0 ||
+		!utils.IsFinite(monthlyContribution) || monthlyContribution < 0 {
+		return nil, fmt.Errorf("invalid balance, interest rate, contribution, or term")
+	}
+
 	balance := initialAmount
 	r := annualRatePercent / 100.0 / 12.0
 	n := months
@@ -44,7 +50,7 @@ func DepositSchedule(cfg ConfigInterface, initialAmount, annualRatePercent float
 			cumC = utils.Round2(cumC + contrib)
 		}
 
-		if balance > cap {
+		if !utils.IsFinite(balance) || balance > cap {
 			return nil, fmt.Errorf("итоговый баланс превысил верхнюю границу (проверьте ставку/срок/взносы)")
 		}
 

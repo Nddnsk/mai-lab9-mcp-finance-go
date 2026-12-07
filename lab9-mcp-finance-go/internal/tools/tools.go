@@ -33,7 +33,7 @@ func LoanScheduleAnnuityHandler(cfg *config.Config, tracer trace.Tracer) ToolHan
 			return nil, fmt.Errorf("invalid parameter: annual_rate_percent")
 		}
 		monthsFloat, ok := params["months"].(float64)
-		if !ok {
+		if !ok || monthsFloat != float64(int(monthsFloat)) {
 			return nil, fmt.Errorf("invalid parameter: months")
 		}
 		months := int(monthsFloat)
@@ -114,7 +114,7 @@ func LoanScheduleDifferentialHandler(cfg *config.Config, tracer trace.Tracer) To
 			return nil, fmt.Errorf("invalid parameter: annual_rate_percent")
 		}
 		monthsFloat, ok := params["months"].(float64)
-		if !ok {
+		if !ok || monthsFloat != float64(int(monthsFloat)) {
 			return nil, fmt.Errorf("invalid parameter: months")
 		}
 		months := int(monthsFloat)
@@ -183,7 +183,7 @@ func DepositScheduleCompoundHandler(cfg *config.Config, tracer trace.Tracer) Too
 			return nil, fmt.Errorf("invalid parameter: annual_rate_percent")
 		}
 		monthsFloat, ok := params["months"].(float64)
-		if !ok {
+		if !ok || monthsFloat != float64(int(monthsFloat)) {
 			return nil, fmt.Errorf("invalid parameter: months")
 		}
 		months := int(monthsFloat)
@@ -270,7 +270,7 @@ func CompareLoanSchedulesHandler(cfg *config.Config, tracer trace.Tracer) ToolHa
 			return nil, fmt.Errorf("invalid parameter: annual_rate_percent")
 		}
 		monthsFloat, ok := params["months"].(float64)
-		if !ok {
+		if !ok || monthsFloat != float64(int(monthsFloat)) {
 			return nil, fmt.Errorf("invalid parameter: months")
 		}
 		months := int(monthsFloat)
@@ -339,7 +339,7 @@ func InvestmentCalculatorHandler(cfg *config.Config, tracer trace.Tracer) ToolHa
 			return nil, fmt.Errorf("invalid parameter: annual_rate_percent")
 		}
 		monthsFloat, ok := params["months"].(float64)
-		if !ok {
+		if !ok || monthsFloat != float64(int(monthsFloat)) {
 			return nil, fmt.Errorf("invalid parameter: months")
 		}
 		months := int(monthsFloat)

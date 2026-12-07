@@ -51,16 +51,12 @@ func EarlyRepayment(principal, annualRate float64, months, repaymentMonth int, e
 	balance := utils.Round2(row.RemainingPrincipal - applied)
 	row.RemainingPrincipal = balance
 
-	rate := annualRate / 1200
+	rate := annualRate / 100 / 12
 	payment := original.MonthlyPayment
 	if balance == 0 {
 		payment = 0
 	} else if mode == "reduce_payment" {
-		payment = balance / float64(months-repaymentMonth)
-		if rate != 0 {
-			payment = balance * rate / -math.Expm1(-float64(months-repaymentMonth)*math.Log1p(rate))
-		}
-		payment = utils.Round2(payment)
+		payment = utils.Round2(annuityPayment(balance, rate, months-repaymentMonth))
 	}
 
 	cumulativeInterest := row.CumulativeInterest

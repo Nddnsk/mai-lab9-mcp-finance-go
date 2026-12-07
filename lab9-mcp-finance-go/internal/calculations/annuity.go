@@ -1,15 +1,15 @@
 package calculations
 
 import (
-	"fmt"
-	"math"
-
 	"github.com/cloud-ru/mcp-finance-go/pkg/utils"
 )
 
 // AnnuitySchedule рассчитывает график аннуитетного кредита
 func AnnuitySchedule(principal, annualRatePercent float64, months int) (*CalculationResult, error) {
-	P := principal
+	if err := validateLoan(principal, annualRatePercent, months); err != nil {
+		return nil, err
+	}
+	P := utils.Round2(principal)
 	n := months
 	r := annualRatePercent / 100.0 / 12.0
 
@@ -22,7 +22,7 @@ func AnnuitySchedule(principal, annualRatePercent float64, months int) (*Calcula
 	if r == 0.0 {
 		monthlyPayment = P / float64(n)
 	} else {
-		monthlyPayment = P * r / (1.0 - math.Pow(1.0+r, float64(-n)))
+		monthlyPayment = annuityPayment(P, r, n)
 	}
 
 	totalPaid := 0.0
@@ -38,7 +38,7 @@ func AnnuitySchedule(principal, annualRatePercent float64, months int) (*Calcula
 		principalComponent := monthlyPayment - interest
 		var monthly float64
 
-		if m == n {
+		if m == n || utils.Round2(principalComponent) > utils.Round2(remaining) {
 			principalComponent = remaining
 			monthly = principalComponent + interest
 		} else {
@@ -54,21 +54,12 @@ func AnnuitySchedule(principal, annualRatePercent float64, months int) (*Calcula
 		cumP = utils.Round2(cumP + principalComponent)
 		totalPaid = utils.Round2(totalPaid + monthly)
 
-		if remaining < -0.01 {
-			return nil, fmt.Errorf("численная ошибка: остаток кредита стал отрицательным")
-		}
-
-		remainingPrincipal := remaining
-		if remainingPrincipal < 0 {
-			remainingPrincipal = 0.0
-		}
-
 		schedule = append(schedule, ScheduleEntry{
 			Month:               float64(m),
 			Payment:             monthly,
 			Interest:            interest,
 			PrincipalComponent:  principalComponent,
-			RemainingPrincipal:  remainingPrincipal,
+			RemainingPrincipal:  remaining,
 			CumulativeInterest:  cumI,
 			CumulativePrincipal: cumP,
 		})

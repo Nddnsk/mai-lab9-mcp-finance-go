@@ -1,14 +1,17 @@
 package calculations
 
 import (
-	"fmt"
+	"math"
 
 	"github.com/cloud-ru/mcp-finance-go/pkg/utils"
 )
 
 // DifferentialSchedule рассчитывает график дифференцированного кредита
 func DifferentialSchedule(principal, annualRatePercent float64, months int) (*CalculationResult, error) {
-	P := principal
+	if err := validateLoan(principal, annualRatePercent, months); err != nil {
+		return nil, err
+	}
+	P := utils.Round2(principal)
 	n := months
 	r := annualRatePercent / 100.0 / 12.0
 
@@ -25,7 +28,7 @@ func DifferentialSchedule(principal, annualRatePercent float64, months int) (*Ca
 		interest := remaining * r
 		var principalComponent float64
 		if m < n {
-			principalComponent = principalComponentRaw
+			principalComponent = math.Min(principalComponentRaw, remaining)
 		} else {
 			principalComponent = remaining
 		}
@@ -47,21 +50,12 @@ func DifferentialSchedule(principal, annualRatePercent float64, months int) (*Ca
 			lastPayment = payment
 		}
 
-		if remaining < -0.01 {
-			return nil, fmt.Errorf("численная ошибка: остаток кредита стал отрицательным")
-		}
-
-		remainingPrincipal := remaining
-		if remainingPrincipal < 0 {
-			remainingPrincipal = 0.0
-		}
-
 		schedule = append(schedule, ScheduleEntry{
 			Month:               float64(m),
 			Payment:             payment,
 			Interest:            interest,
 			PrincipalComponent:  principalComponent,
-			RemainingPrincipal:  remainingPrincipal,
+			RemainingPrincipal:  remaining,
 			CumulativeInterest:  cumI,
 			CumulativePrincipal: cumP,
 		})
