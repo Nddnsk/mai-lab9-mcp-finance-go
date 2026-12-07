@@ -209,6 +209,46 @@
         }
       ],
       "notes": "Инструмент рассчитывает рост инвестиций с учетом капитализации процентов и регулярных взносов. Показывает детальные метрики роста, включая ROI и среднюю годовую доходность."
+    },
+    {
+      "name": "early_repayment",
+      "description": "Досрочное погашение аннуитетного кредита и экономия процентов",
+      "parameters": {
+        "principal": {
+          "type": "float",
+          "description": "Сумма кредита (> 0, ≤ лимита)",
+          "required": true
+        },
+        "annual_rate_percent": {
+          "type": "float",
+          "description": "Годовая ставка в процентах (0..лимит)",
+          "required": true
+        },
+        "months": {
+          "type": "int",
+          "description": "Срок в месяцах (1..лимит)",
+          "required": true
+        },
+        "repayment_month": {
+          "type": "int",
+          "description": "Месяц после регулярного платежа, от 1 до months − 1",
+          "required": true
+        },
+        "extra_payment": {
+          "type": "float",
+          "description": "Сумма досрочного взноса, ограничивается остатком долга",
+          "required": true
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "reduce_term",
+            "reduce_payment"
+          ],
+          "description": "Уменьшение срока или ежемесячного платежа",
+          "required": true
+        }
+      }
     }
   ],
   "metadata": {
