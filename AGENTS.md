@@ -16,7 +16,7 @@ This is a monorepo of 10 independent lab projects for the cloud.ru AI Agents pla
 | lab6-strands-agent | Python 3.12 | uv | `uv run python src/start_a2a.py` (requires LLM_API_KEY) |
 | lab7-mattermost-bot-for-agents | Python 3.10+ | uv | `uv run python bot.py` (requires MATTERMOST_URL, MATTERMOST_TOKEN) |
 | lab8-telegram-bot-for-agents | Python 3.12 | uv | `uv run python main.py` (requires TELEGRAM_BOT_TOKEN) |
-| lab9-mcp-finance-go | Go 1.21 | go modules | No `cmd/server/main.go` entry point committed yet |
+| lab9-mcp-finance-go | Go 1.21 | go modules | `go run ./cmd/server` (from lab9 root) |
 | lab10-a2a-a2ui-renderer | TypeScript/React | npm | `npm start` (Node 18 required) |
 
 ### Key caveats
@@ -25,7 +25,7 @@ This is a monorepo of 10 independent lab projects for the cloud.ru AI Agents pla
 - **npm install flag**: lab10 requires `npm install --legacy-peer-deps`.
 - **LLM_MODEL format**: When using `ChatOpenAI` directly (labs 2-3), use `Qwen/Qwen3-Coder-480B-A35B-Instruct` (no `hosted_vllm/` prefix). When using `litellm` (labs 4-6), use `hosted_vllm/Qwen/Qwen3-Coder-480B-A35B-Instruct`.
 - **Agent env vars**: `LLM_API_KEY`, `LLM_API_BASE=https://foundation-models.api.cloud.ru/v1`, `LLM_MODEL`, `MCP_URL`, `PORT`, `URL_AGENT`.
-- **lab9 Go**: The `cmd/server/main.go` entry point does not exist in the repo.
+- **lab9 Go**: Start from `lab9-mcp-finance-go`. The process binds to `127.0.0.1:8000` by default. The Docker image binds to `0.0.0.0:8000` inside the container.
 
 ### Running the full stack locally
 
@@ -38,3 +38,13 @@ This is a monorepo of 10 independent lab projects for the cloud.ru AI Agents pla
 - **lab1**: `PYTHONPATH=src uv run pytest test/` — 18/18 pass
 - **lab9**: `go test ./...` — all pass
 - **lab10**: `npx react-scripts build` — succeeds
+
+## Lab 9 development
+
+- Keep the Cloud.ru history and use `upstream` for the source repository.
+- Commit one requested group at a time after reviewing its diff and running its checks.
+  Push to `origin` on request.
+- Compare Go calculations with `lab1-mcp-finance-lab/src/calculations.py`.
+  Record test results in `PROGRESS.md`.
+- Keep course materials and credentials outside commits. Cloud deployment and
+  paid operations require explicit confirmation.
