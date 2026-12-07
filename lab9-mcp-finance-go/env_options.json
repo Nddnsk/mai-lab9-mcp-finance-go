@@ -13,6 +13,20 @@
       "example": 8000
     },
     {
+      "name": "BIND_ADDRESS",
+      "type": "string",
+      "default": "127.0.0.1",
+      "description": "Адрес прослушивания. Docker задаёт 0.0.0.0",
+      "required": false
+    },
+    {
+      "name": "MCP_ALLOWED_ORIGIN",
+      "type": "string",
+      "default": "",
+      "description": "Явный доверенный Origin для браузерного MCP-клиента",
+      "required": false
+    },
+    {
       "name": "OTEL_ENDPOINT",
       "type": "string",
       "default": "",
@@ -109,7 +123,7 @@
     "usage": {
       "docker": "Передавайте переменные через -e или --env-file",
       "local": "Создайте файл .env в корне проекта или экспортируйте переменные в shell",
-      "example": ".env.example содержит примеры всех переменных"
+      "example": "README.md содержит примеры настройки"
     },
     "notes": [
       "Все переменные опциональны и имеют значения по умолчанию",

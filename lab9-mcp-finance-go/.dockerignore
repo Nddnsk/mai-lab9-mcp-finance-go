@@ -6,3 +6,9 @@
 test/
 docs/
 *.log
+.env.*
+**/.env
+**/.env.*
+evidence/
+scripts/
+__pycache__/

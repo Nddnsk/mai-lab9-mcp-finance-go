@@ -38,12 +38,13 @@ type toolDefinition struct {
 }
 
 type mcpHandler struct {
-	definitions []toolDefinition
-	handlers    map[string]tools.ToolHandler
+	allowedOrigin string
+	definitions   []toolDefinition
+	handlers      map[string]tools.ToolHandler
 }
 
 func newMCPHandler(cfg *config.Config, tracer trace.Tracer) (*mcpHandler, error) {
-	handler := &mcpHandler{handlers: map[string]tools.ToolHandler{
+	handler := &mcpHandler{allowedOrigin: cfg.AllowedOrigin, handlers: map[string]tools.ToolHandler{
 		"loan_schedule_annuity":      tools.LoanScheduleAnnuityHandler(cfg, tracer),
 		"loan_schedule_differential": tools.LoanScheduleDifferentialHandler(cfg, tracer),
 		"deposit_schedule_compound":  tools.DepositScheduleCompoundHandler(cfg, tracer),
@@ -114,7 +115,9 @@ type rpcResponse struct {
 func (h *mcpHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if origin := r.Header.Get("Origin"); origin != "" {
 		u, err := url.Parse(origin)
-		if err != nil || u.Host != r.Host || (u.Scheme != "http" && u.Scheme != "https") {
+		if err != nil || (origin != h.allowedOrigin &&
+			(u.Host != r.Host || !slices.Contains([]string{"localhost", "127.0.0.1", "::1"}, u.Hostname()))) ||
+			(u.Scheme != "http" && u.Scheme != "https") {
 			http.Error(w, "Forbidden Origin", http.StatusForbidden)
 			return
 		}

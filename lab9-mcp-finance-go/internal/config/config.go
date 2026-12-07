@@ -1,6 +1,8 @@
 package config
 
 import (
+	"fmt"
+	"math"
 	"os"
 	"strconv"
 
@@ -10,6 +12,8 @@ import (
 // Config содержит конфигурацию сервера
 type Config struct {
 	Port            int
+	BindAddress     string
+	AllowedOrigin   string
 	MaxPrincipal    float64
 	MaxContribution float64
 	MaxMonths       int
@@ -27,6 +31,8 @@ func LoadConfig() (*Config, error) {
 
 	cfg := &Config{
 		Port:            getEnvInt("PORT", 8000),
+		BindAddress:     getEnvString("BIND_ADDRESS", "127.0.0.1"),
+		AllowedOrigin:   os.Getenv("MCP_ALLOWED_ORIGIN"),
 		MaxPrincipal:    getEnvFloat("MAX_PRINCIPAL", 1e9),
 		MaxContribution: getEnvFloat("MAX_CONTRIBUTION", 1e8),
 		MaxMonths:       getEnvInt("MAX_MONTHS", 600),
@@ -37,6 +43,11 @@ func LoadConfig() (*Config, error) {
 		LogLevel:        getEnvString("LOG_LEVEL", "INFO"),
 	}
 
+	if cfg.Port < 1 || cfg.Port > 65535 || cfg.MaxMonths < 1 || cfg.MaxMonths > 1200 ||
+		cfg.MaxPrincipal <= 0 || cfg.MaxContribution < 0 ||
+		cfg.MaxRate < 0 || cfg.MaxRate > 1000 || cfg.MaxBalanceCap <= 0 {
+		return nil, fmt.Errorf("PORT or financial limits are outside the allowed range")
+	}
 	return cfg, nil
 }
 
@@ -58,7 +69,7 @@ func getEnvInt(key string, defaultValue int) int {
 
 func getEnvFloat(key string, defaultValue float64) float64 {
 	if value := os.Getenv(key); value != "" {
-		if floatValue, err := strconv.ParseFloat(value, 64); err == nil {
+		if floatValue, err := strconv.ParseFloat(value, 64); err == nil && !math.IsNaN(floatValue) && !math.IsInf(floatValue, 0) {
 			return floatValue
 		}
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
@@ -29,23 +30,18 @@ func InitTracing(serviceName string) error {
 		return fmt.Errorf("failed to create resource: %w", err)
 	}
 
-	var exporter sdktrace.SpanExporter
+	if otelEndpoint == "" {
+		Tracer = trace.NewNoopTracerProvider().Tracer(serviceName)
+		return nil
+	}
 
-	if otelEndpoint != "" {
-		// Используем OTLP HTTP экспортер
-		exporter, err = otlptracehttp.New(context.Background(),
-			otlptracehttp.WithEndpoint(otelEndpoint),
-		)
-		if err != nil {
-			return fmt.Errorf("failed to create OTLP exporter: %w", err)
-		}
-		fmt.Printf("✅ OpenTelemetry настроен для OTLP экспорта: %s\n", otelEndpoint)
-	} else {
-		// Используем noop экспортер для локальной разработки
-		// В продакшене рекомендуется использовать OTLP
-		fmt.Println("✅ OpenTelemetry настроен (используйте OTEL_ENDPOINT для экспорта)")
-		// Создаем noop exporter, если нет endpoint
-		exporter = &noopExporter{}
+	option := otlptracehttp.WithEndpoint(otelEndpoint)
+	if strings.Contains(otelEndpoint, "://") {
+		option = otlptracehttp.WithEndpointURL(otelEndpoint)
+	}
+	exporter, err := otlptracehttp.New(context.Background(), option)
+	if err != nil {
+		return fmt.Errorf("failed to create OTLP exporter: %w", err)
 	}
 
 	tp := sdktrace.NewTracerProvider(
@@ -56,17 +52,5 @@ func InitTracing(serviceName string) error {
 	otel.SetTracerProvider(tp)
 	Tracer = otel.Tracer(serviceName)
 
-	fmt.Println("✅ OpenTelemetry инициализирован")
-	return nil
-}
-
-// noopExporter - пустой экспортер для локальной разработки
-type noopExporter struct{}
-
-func (e *noopExporter) ExportSpans(ctx context.Context, spans []sdktrace.ReadOnlySpan) error {
-	return nil
-}
-
-func (e *noopExporter) Shutdown(ctx context.Context) error {
 	return nil
 }

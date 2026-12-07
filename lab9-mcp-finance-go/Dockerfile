@@ -34,6 +34,7 @@ RUN addgroup -g 1000 mcp && \
 USER mcp
 
 # Открываем порт
+ENV BIND_ADDRESS=0.0.0.0
 EXPOSE 8000
 
 # Команда запуска

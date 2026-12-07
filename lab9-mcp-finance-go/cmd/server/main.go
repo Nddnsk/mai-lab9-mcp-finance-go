@@ -2,9 +2,10 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/cloud-ru/mcp-finance-go/internal/config"
@@ -37,7 +38,7 @@ func main() {
 		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
 	server := &http.Server{
-		Addr: fmt.Sprintf(":%d", cfg.Port), Handler: mux,
+		Addr: net.JoinHostPort(cfg.BindAddress, strconv.Itoa(cfg.Port)), Handler: mux,
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
 		WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second,
 	}
