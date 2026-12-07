@@ -26,12 +26,15 @@ func TestRound2(t *testing.T) {
 			input: 123.0,
 			want:  123.0,
 		},
+		{name: "binary value below half cent", input: 2.675, want: 2.67},
+		{name: "exact tie to even", input: 0.125, want: 0.12},
+		{name: "exact tie up to even", input: 0.375, want: 0.38},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := Round2(tt.input)
-			if math.Abs(got-tt.want) > 0.01 {
+			if got != tt.want {
 				t.Errorf("Round2() = %v, want %v", got, tt.want)
 			}
 		})
